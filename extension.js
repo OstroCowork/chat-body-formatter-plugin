@@ -109,16 +109,16 @@ function activate(context) {
                     }
                     i -= 1;
                     outLines.push(
-                        h('div', 'overflow-x-auto rounded-lg border border-[#2c2d35] bg-[#14161e]', [
+                        h('div', 'overflow-x-auto rounded-lg border', [
                             h('table', 'w-full border-collapse text-left text-[12px]', [
-                                h('thead', 'bg-[#1a1d28] text-slate-300', [
-                                    h('tr', 'border-b border-[#2c2d35]', headers.map((hd) => h('th', 'px-3 py-1.5 font-semibold', InlineText(hd)))),
+                                h('thead', undefined, [
+                                    h('tr', 'border-b', headers.map((hd) => h('th', 'px-3 py-1.5 font-semibold', InlineText(hd))), { style: { borderColor: 'var(--ostro-border, #2c2d35)', backgroundColor: 'var(--ostro-elevated, #1a1d28)', color: 'var(--ostro-text, #e2e8f0)' } }),
                                 ]),
                                 h('tbody', undefined, rows.map((r) =>
-                                    h('tr', 'border-b border-[#222532] last:border-none', r.map((cell) => h('td', 'px-3 py-1.5 text-slate-200', InlineText(cell))))
+                                    h('tr', 'border-b last:border-none', r.map((cell) => h('td', 'px-3 py-1.5', InlineText(cell))), { style: { borderColor: 'var(--ostro-border, #222532)', backgroundColor: 'transparent', color: 'var(--ostro-text, #e2e8f0)' } })
                                 )),
-                            ]),
-                        ])
+                            ], { style: { color: 'var(--ostro-text, #e2e8f0)' } }),
+                        ], { style: { borderColor: 'var(--ostro-border, #2c2d35)', backgroundColor: 'var(--ostro-surface, #14161e)' } })
                     );
                     continue;
                 }
