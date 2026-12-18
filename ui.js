@@ -1,4 +1,3 @@
-"use strict";
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -17,7 +16,7 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// extensions/plugins/chat-body-formatter-plugin/ui.tsx
+// ../../Nodejs/OstroCoworkRegistries/plugins/chat-body-formatter-plugin/ui.tsx
 var ui_exports = {};
 __export(ui_exports, {
   default: () => ChatBodyFormatter,
@@ -26,7 +25,7 @@ __export(ui_exports, {
 module.exports = __toCommonJS(ui_exports);
 var import_react = require("react");
 
-// extensions/plugins/chat-body-formatter-plugin/src/markdownBlocks.ts
+// ../../Nodejs/OstroCoworkRegistries/plugins/chat-body-formatter-plugin/src/markdownBlocks.ts
 var TABLE_SEP_RE = /^\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/;
 var HR_RE = /^(?:---+|\*\*\*+|___+)$/;
 function splitTableRow(line) {
@@ -121,7 +120,7 @@ function parseMarkdownBlocks(rawText) {
   return blocks;
 }
 
-// extensions/plugins/chat-body-formatter-plugin/ui.tsx
+// ../../Nodejs/OstroCoworkRegistries/plugins/chat-body-formatter-plugin/ui.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 var Prism = null;
 try {
@@ -313,7 +312,7 @@ function renderBlock(block, key, onOpenFile) {
                 padding: "7px 11px",
                 fontWeight: 600,
                 color: "var(--ostro-text, #f1f5f9)",
-                borderRight: cIdx < block.headers.length - 1 ? "1px solid #262934" : void 0
+                borderRight: cIdx < block.headers.length - 1 ? "1px solid var(--ostro-border, #262934)" : void 0
               },
               children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InlineText, { text: hCell, onOpenFile })
             },
@@ -323,8 +322,8 @@ function renderBlock(block, key, onOpenFile) {
             "tr",
             {
               style: {
-                backgroundColor: rIdx % 2 === 1 ? "#1a1c24" : "transparent",
-                borderBottom: rIdx < block.rows.length - 1 ? "1px solid #242631" : void 0
+                backgroundColor: rIdx % 2 === 1 ? "var(--ostro-hover-bg, rgba(148,163,184,0.08))" : "transparent",
+                borderBottom: rIdx < block.rows.length - 1 ? "1px solid var(--ostro-border, #242631)" : void 0
               },
               children: block.headers.map((_, cIdx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
                 "td",
@@ -332,8 +331,8 @@ function renderBlock(block, key, onOpenFile) {
                   style: {
                     padding: "7px 11px",
                     verticalAlign: "top",
-                    color: "var(--ostro-muted, #cbd5e1)",
-                    borderRight: cIdx < block.headers.length - 1 ? "1px solid #242631" : void 0
+                    color: "var(--ostro-text, #cbd5e1)",
+                    borderRight: cIdx < block.headers.length - 1 ? "1px solid var(--ostro-border, #242631)" : void 0
                   },
                   children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InlineText, { text: row[cIdx] ?? "", onOpenFile })
                 },
@@ -352,12 +351,12 @@ function renderBlock(block, key, onOpenFile) {
       "blockquote",
       {
         style: {
-          borderLeft: "3px solid #38bdf8",
-          backgroundColor: "rgba(56,189,248,0.06)",
+          borderLeft: "3px solid var(--ostro-accent, #38bdf8)",
+          backgroundColor: "var(--ostro-hover-bg, rgba(56,189,248,0.06))",
           padding: "6px 12px",
           borderRadius: "0 8px 8px 0",
           margin: "6px 0",
-          color: "var(--ostro-muted, #cbd5e1)"
+          color: "var(--ostro-text, #cbd5e1)"
         },
         children: block.lines.map((ln, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InlineText, { text: ln, onOpenFile }) }, idx))
       },
@@ -399,7 +398,7 @@ function MarkdownBody({
       return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
         "pre",
         {
-          style: { border: "1px solid var(--ostro-border, #2c2d35)", backgroundColor: "var(--ostro-surface, #121318)", padding: 12, borderRadius: 12 },
+          style: { border: "1px solid var(--ostro-border, #2c2d35)", backgroundColor: "var(--ostro-code-bg, #121318)", color: "var(--ostro-code-text, #e2e8f0)", padding: 12, borderRadius: 12 },
           className: `overflow-x-auto font-mono text-[11px] ${lang ? `language-${lang}` : "text-sky-200"}`,
           children: highlighted !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { className: `language-${lang}`, dangerouslySetInnerHTML: { __html: highlighted } }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: inner })
         },
