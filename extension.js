@@ -55,9 +55,17 @@ function activate(context) {
 
     const InlineText = (text) =>
         String(text || '')
-            .split(/(`[^`]+`|\*\*[^*]+\*\*)/g)
+            .split(/(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/g)
             .filter(Boolean)
             .map((part) => {
+                if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
+                    const splitAt = part.indexOf('](');
+                    const label = part.slice(1, splitAt);
+                    const href = part.slice(splitAt + 2, -1).trim();
+                    if (/^(https?:|file:\/\/|#)/i.test(href)) {
+                        return h('a', 'text-sky-300 underline hover:text-sky-200', label, { href, target: '_blank', rel: 'noreferrer' });
+                    }
+                }
                 if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
                     return h('code', 'rounded bg-[#25262e] px-1.5 py-0.5 font-mono text-[11px] text-sky-300', part.slice(1, -1));
                 }
@@ -66,6 +74,12 @@ function activate(context) {
                 }
                 return h('span', undefined, part);
             });
+
+    const splitTableCells = (line) =>
+        line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+
+    const isTableSep = (line) =>
+        /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*$/.test(line.trim());
 
     const MarkdownBody = (raw) => {
         const blocks = String(raw || '').split(/(```[\s\S]*?```)/g);
@@ -76,21 +90,62 @@ function activate(context) {
                     h('code', undefined, inner),
                 ]);
             }
-            const lines = block.split('\n').map((line) => {
-                const trimmed = line.trim();
-                if (!trimmed) return h('div', 'h-1');
+            const rawLines = block.split('\n');
+            const outLines = [];
+            for (let i = 0; i < rawLines.length; i += 1) {
+                const trimmed = rawLines[i].trim();
+                if (!trimmed) {
+                    outLines.push(h('div', 'h-1'));
+                    continue;
+                }
+                // Structured Markdown table detection (`| col | col |` followed by `| --- | --- |`)
+                if (trimmed.includes('|') && i + 1 < rawLines.length && isTableSep(rawLines[i + 1])) {
+                    const headers = splitTableCells(trimmed);
+                    const rows = [];
+                    i += 2;
+                    while (i < rawLines.length && rawLines[i].trim().includes('|')) {
+                        rows.push(splitTableCells(rawLines[i]));
+                        i += 1;
+                    }
+                    i -= 1;
+                    outLines.push(
+                        h('div', 'overflow-x-auto rounded-lg border border-[#2c2d35] bg-[#14161e]', [
+                            h('table', 'w-full border-collapse text-left text-[12px]', [
+                                h('thead', 'bg-[#1a1d28] text-slate-300', [
+                                    h('tr', 'border-b border-[#2c2d35]', headers.map((hd) => h('th', 'px-3 py-1.5 font-semibold', InlineText(hd)))),
+                                ]),
+                                h('tbody', undefined, rows.map((r) =>
+                                    h('tr', 'border-b border-[#222532] last:border-none', r.map((cell) => h('td', 'px-3 py-1.5 text-slate-200', InlineText(cell))))
+                                )),
+                            ]),
+                        ])
+                    );
+                    continue;
+                }
+                if (/^---+$/.test(trimmed)) {
+                    outLines.push(h('hr', 'my-2 border-[#2c2d35]'));
+                    continue;
+                }
+                if (trimmed.startsWith('> ')) {
+                    outLines.push(h('blockquote', 'border-l-2 border-sky-500/60 pl-3 text-slate-300 italic', InlineText(trimmed.slice(2))));
+                    continue;
+                }
                 if (/^#{1,3}\s+/.test(trimmed)) {
-                    return h('h4', 'pt-1 text-sm font-semibold text-white', InlineText(trimmed.replace(/^#{1,3}\s+/, '')));
+                    outLines.push(h('h4', 'pt-1 text-sm font-semibold text-white', InlineText(trimmed.replace(/^#{1,3}\s+/, ''))));
+                    continue;
                 }
                 if (/^(\d+\.|-|\*)\s+/.test(trimmed)) {
-                    return h('div', 'flex gap-2 pl-2', [
-                        h('span', 'shrink-0 text-sky-400', '•'),
-                        h('span', undefined, InlineText(trimmed.replace(/^(\d+\.|-|\*)\s+/, ''))),
-                    ]);
+                    outLines.push(
+                        h('div', 'flex gap-2 pl-2', [
+                            h('span', 'shrink-0 text-sky-400', '•'),
+                            h('span', undefined, InlineText(trimmed.replace(/^(\d+\.|-|\*)\s+/, ''))),
+                        ])
+                    );
+                    continue;
                 }
-                return h('p', undefined, InlineText(line));
-            });
-            return h('div', 'space-y-1.5', lines);
+                outLines.push(h('p', undefined, InlineText(rawLines[i])));
+            }
+            return h('div', 'space-y-1.5', outLines);
         });
         return h('div', 'space-y-2.5 text-[13px] leading-relaxed text-slate-200', nodes);
     };
